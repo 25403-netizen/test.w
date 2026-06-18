@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเก็บข้อมูลนักเรียน</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #eef2f3;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 650px;
+            background-color: #ffffff;
+            margin: 0 auto;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+        h2 {
+            text-align: center;
+            color: #1a365d;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 15px;
+        }
+        input, select {
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #4a5568;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        input:focus, select:focus {
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background-color: #3182ce;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background-color 0.2s ease;
+        }
+        .btn-submit:hover {
+            background-color: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 ฟอร์มบันทึกข้อมูลประจำตัวและสัดส่วนนักเรียน</h2>
+    <form id="studentForm">
+        
+        <div class="form-row">
+            <div class="form-group" style="flex: 0.4;">
+                <label for="prefix">คำนำหน้าชื่อ</label>
+                <select id="prefix" required>
+                    <option value="">-- เลือก --</option>
+                    <option value="เด็กชาย">เด็กชาย</option>
+                    <option value="เด็กหญิง">เด็กหญิง</option>
+                    <option value="นาย">นาย</option>
+                    <option value="นางสาว">นางสาว</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="firstName">ชื่อ</label>
+                <input type="text" id="firstName" required placeholder="ชื่อจริง">
+            </div>
+            <div class="form-group">
+                <label for="lastName">นามสกุล</label>
+                <input type="text" id="lastName" required placeholder="นามสกุล">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="grade">ชั้นมัธยมศึกษาปีที่</label>
+                <select id="grade" required>
+                    <option value="">-- เลือกชั้น --</option>
+                    <option value="1">ม.1</option>
+                    <option value="2">ม.2</option>
+                    <option value="3">ม.3</option>
+                    <option value="4">ม.4</option>
+                    <option value="5">ม.5</option>
+                    <option value="6">ม.6</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="room">ห้อง</label>
+                <input type="text" id="room" required placeholder="เช่น 1 หรือ 4/5">
+            </div>
+            <div class="form-group">
+                <label for="number">เลขที่</label>
+                <input type="number" id="number" min="1" required placeholder="เช่น 5">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="weight">น้ำหนัก (กิโลกรัม)</label>
+                <input type="number" id="weight" step="0.1" required placeholder="เช่น 48.5">
+            </div>
+            <div class="form-group">
+                <label for="height">ส่วนสูง (เซนติเมตร)</label>
+                <input type="number" id="height" step="0.1" required placeholder="เช่น 162">
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">💾 บันทึกข้อมูล</button>
+    </form>
+</div>
+
+<script>
+    // ดึง URL เว็บแอปของ Google Apps Script ที่คุณจัดเตรียมไว้มาใช้งานโดยตรง
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzH54NqY-eiFyIuHFx8jHJO1ZOKu6HQk5rEoiKx_doN9U-KyeVFyINkwftF2igWlDRDuw/exec";
+
+    document.getElementById('studentForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // สั่งเบรกไม่ให้เบราว์เซอร์รีเฟรชหน้ากระดาน
+
+        // 1. เรียกแสดง SweetAlert2 สถานะขณะรอการบันทึก (Loading) 
+        Swal.fire({
+            title: 'กำลังบันทึกข้อมูล...',
+            text: 'ระบบกำลังนำส่งข้อมูลเข้าสู่ Google Sheets กรุณารอสักครู่',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading(); // แสดงสัญลักษณ์หมุนๆ ไอคอนกำลังโหลด
+            }
+        });
+
+        // 2. รวบรวมค่าจากกล่อง Input ทั้งหมดภายในฟอร์ม
+        const prefix = document.getElementById('prefix').value;
+        const firstName = document.getElementById('firstName').value;
+        const lastName = document.getElementById('lastName').value;
+        const grade = document.getElementById('grade').value;
+        const room = document.getElementById('room').value;
+        const number = document.getElementById('number').value;
+        const weight = document.getElementById('weight').value;
+        const height = document.getElementById('height').value;
+
+        // 3. สร้างชื่อฟังก์ชันสำหรับรับค่า JSONP Callback แบบสุ่ม เพื่อให้ไม่ซ้ำกันในแต่ละ Request
+        const callbackName = 'jsonp_handler_' + Math.floor(Math.random() * 100000);
+
+        // 4. ผูกฟังก์ชันชั่วคราวตัวนี้ไว้กับ Object หน้าต่างหลัก (window) เพื่อรอรับการยิงกลับมาจาก Google
+        window[callbackName] = function(response) {
+            // ทำลายคราบและลบแท็กสคริปต์ทิ้งหลังจากที่ได้รับการทำงานตอบกลับมาสำเร็จ
+            delete window[callbackName];
+            document.getElementById(callbackName).remove();
+
+            if (response.status === 'success') {
+                // 5. แสดง SweetAlert2 แจ้งสถานะบันทึกสำเร็จ
+                Swal.fire({
+                    icon: 'success',
+                    title: 'สำเร็จแล้ว!',
+                    text: response.message,
+                    confirmButtonColor: '#3182ce'
+                });
+                document.getElementById('studentForm').reset(); // เคลียร์ฟอร์มให้สะอาดเพื่อพร้อมรับรายชื่อถัดไป
+            } else {
+                // แจ้งเตือนกรณีส่งข้อมูลไม่สำเร็จจากฝั่งสคริปต์หลังบ้าน
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดปัญหา',
+                    text: response.message,
+                    confirmButtonColor: '#e53e3e'
+                });
+            }
+        };
+
+        // 6. เข้ารหัสพารามิเตอร์ทั้งหมดประกอบเข้าไปใน Query String ของ URL
+        const params = `?callback=${callbackName}`
+            + `&prefix=${encodeURIComponent(prefix)}`
+            + `&firstName=${encodeURIComponent(firstName)}`
+            + `&lastName=${encodeURIComponent(lastName)}`
+            + `&grade=${encodeURIComponent(grade)}`
+            + `&room=${encodeURIComponent(room)}`
+            + `&number=${encodeURIComponent(number)}`
+            + `&weight=${encodeURIComponent(weight)}`
+            + `&height=${encodeURIComponent(height)}`;
+
+        // 7. กลไกแกนหลัก JSONP: สั่งเปิดใช้งาน Request ข้าม Origin โดยสร้างแท็ก <script> ชั่วคราวฝังลงเว็บ
+        const script = document.createElement('script');
+        script.id = callbackName;
+        script.src = SCRIPT_URL + params;
+        
+        // ดักกรณีอินเทอร์เน็ตหลุด หรือ URL เซิร์ฟเวอร์ไม่ตอบสนองเลย (Network Timeout)
+        script.onerror = function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'การเชื่อมต่อล้มเหลว',
+                text: 'ไม่สามารถส่งสัญญาณติดต่อเซิร์ฟเวอร์ Google ได้ กรุณาเช็กอินเทอร์เน็ต',
+                confirmButtonColor: '#e53e3e'
+            });
+            delete window[callbackName];
+            script.remove();
+        };
+
+        // แนบสคริปต์เข้าสู่ Body เพื่อยิง Request ไปยังปลายทางโดยทันที
+        document.body.appendChild(script);
+    });
+</script>
+
+</body>
+</html>
